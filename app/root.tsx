@@ -8,18 +8,20 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
-import { HERO_IMAGE } from "./lib/content";
+import { Logo } from "./components/logo";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
+  { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+  { rel: "manifest", href: "/site.webmanifest" },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400..700&display=swap",
   },
-  { rel: "preload", as: "image", href: HERO_IMAGE },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -28,11 +30,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#0e0d0b" />
+        <meta name="theme-color" content="#0b3a2c" />
         <Meta />
         <Links />
         <noscript>
-          <style>{`.rv,.fade-late,.line>span{opacity:1!important;transform:none!important}.wipe{clip-path:none!important}`}</style>
+          <style>{`.hero [style]{opacity:1!important;transform:none!important}.wipe>img{clip-path:none!important}`}</style>
         </noscript>
       </head>
       <body>
@@ -67,7 +69,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <main className="error-page">
       <div className="frame">
-        <a href="/" className="wordmark"><i></i>LYNZI</a>
+        <a href="/" className="wordmark">
+          <Logo />
+        </a>
         <h1>{message}</h1>
         <p>{details}</p>
         {stack && (

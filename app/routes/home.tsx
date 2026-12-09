@@ -1,3 +1,5 @@
+import { MotionConfig } from "motion/react";
+
 import type { Route } from "./+types/home";
 import { Hero } from "~/components/hero";
 import { Nav } from "~/components/nav";
@@ -6,29 +8,56 @@ import {
   Commodities,
   Compliance,
   Footer,
-  Nairobi,
+  Markets,
   PitToPort,
   Process,
   Statement,
 } from "~/components/sections";
-import { IMAGES } from "~/lib/content";
+import { CONTACT_EMAIL } from "~/lib/content";
 import { useRevealOnScroll } from "~/lib/hooks";
 import { parseAccessRequest, submitAccessRequest } from "~/lib/waitlist.server";
 
-const TITLE = "Lynzi — Copper cathode & 3T minerals, traded on verified ground";
+const TITLE = "Lynzi: copper cathode and 3T minerals, traded on verified ground";
 const DESCRIPTION =
-  "Lynzi connects vetted producers of copper cathode, tin, tantalum and tungsten with refiners, smelters and industrial buyers. Documented provenance, independent inspection, bank-settled trades. Based in Nairobi.";
+  "Lynzi connects vetted producers of copper cathode, tin, tantalum and tungsten with refiners, smelters and industrial buyers. Documented provenance, independent inspection, bank-settled trades, for buyers worldwide.";
+const SHORT_DESCRIPTION = "Vetted counterparties, documented provenance and bank-settled trades in copper and 3T minerals.";
+
+const SITE = "https://lynzi.io";
+const OG_IMAGE = `${SITE}/og-image.png`;
+
+const ORGANIZATION = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Lynzi",
+  url: SITE,
+  logo: `${SITE}/icon-512.png`,
+  ...(CONTACT_EMAIL ? { email: CONTACT_EMAIL } : {}),
+  description: DESCRIPTION,
+  address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
+  areaServed: "Worldwide",
+};
 
 export function meta({}: Route.MetaArgs) {
   return [
     { title: TITLE },
     { name: "description", content: DESCRIPTION },
-    { property: "og:title", content: "Lynzi — Copper cathode & 3T minerals" },
-    { property: "og:description", content: "Vetted counterparties. Documented provenance. Bank-settled trades." },
-    { property: "og:url", content: "https://lynzi.io" },
+    { name: "robots", content: "index, follow" },
+    { tagName: "link", rel: "canonical", href: `${SITE}/` },
     { property: "og:type", content: "website" },
-    { property: "og:image", content: IMAGES.hero },
+    { property: "og:site_name", content: "Lynzi" },
+    { property: "og:locale", content: "en_GB" },
+    { property: "og:url", content: `${SITE}/` },
+    { property: "og:title", content: "Lynzi: copper cathode and 3T minerals" },
+    { property: "og:description", content: SHORT_DESCRIPTION },
+    { property: "og:image", content: OG_IMAGE },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: "Lynzi: copper and 3T, traded on verified ground." },
     { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: "Lynzi: copper cathode and 3T minerals" },
+    { name: "twitter:description", content: SHORT_DESCRIPTION },
+    { name: "twitter:image", content: OG_IMAGE },
+    { "script:ld+json": ORGANIZATION },
   ];
 }
 
@@ -42,7 +71,7 @@ export async function action({ request }: Route.ActionArgs) {
 export default function Home() {
   useRevealOnScroll();
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Nav />
       <main>
         <Hero />
@@ -51,10 +80,10 @@ export default function Home() {
         <Commodities />
         <Process />
         <Compliance />
-        <Nairobi />
+        <Markets />
         <Access />
       </main>
       <Footer />
-    </>
+    </MotionConfig>
   );
 }

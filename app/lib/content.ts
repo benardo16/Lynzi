@@ -7,10 +7,7 @@ const unsplash = (id: string, w = 1600, q = 75) =>
 const usgs = (path: string) =>
   `https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/full_width/public/${path}`;
 
-export const HERO_IMAGE = unsplash("photo-1596005554384-d293674c91d7", 2400);
-
 export const IMAGES = {
-  hero: HERO_IMAGE,
   openPit: unsplash("photo-1690897606066-0aa88b849203", 1400),
   aerialMine: unsplash("photo-1570979872224-a1ea9f1248b0"),
   aerialMineBg: unsplash("photo-1570979872224-a1ea9f1248b0", 2000, 60),
@@ -21,60 +18,74 @@ export const IMAGES = {
   cassiterite: usgs("thumbnails/image/Cassiterite09.jpg?itok=oRw0H93r"),
   coltan: usgs("media/images/columbium_tantalum_columbite_tantalite_1_1.jpg?itok=3rBh6Sp7"),
   wolframite: usgs("media/images/tungsten_wolframite_0.jpg?itok=ULFfS7u1"),
-  nairobiDay: unsplash("photo-1693902997450-7e912c0d3554", 1800, 72),
 };
 
-export const CONTACT_EMAIL = "desk@lynzi.io";
+/**
+ * Public contact address shown on the page. Leave null until the mailbox
+ * exists: the page then points people to the request form instead.
+ */
+export const CONTACT_EMAIL: string | null = null;
 
 export const NAV_LINKS = [
   { href: "#commodities", label: "Commodities" },
   { href: "#process", label: "Process" },
   { href: "#compliance", label: "Compliance" },
-  { href: "#nairobi", label: "Nairobi" },
+  { href: "#markets", label: "Markets" },
 ];
 
-export const DESK_BAR = [
-  { sym: "Cu", name: "Copper cathode" },
-  { sym: "Sn", name: "Tin · cassiterite" },
-  { sym: "Ta", name: "Tantalum · coltan" },
-  { sym: "W", name: "Tungsten · wolframite" },
+export type Element = {
+  sym: string;
+  num: number;
+  weight: string;
+  name: string;
+  ore: string;
+};
+
+/** The four metals the desk trades, shown as periodic-table tiles. */
+export const ELEMENTS: Element[] = [
+  { sym: "Cu", num: 29, weight: "63.546", name: "Copper", ore: "Cathode" },
+  { sym: "Sn", num: 50, weight: "118.71", name: "Tin", ore: "Cassiterite" },
+  { sym: "Ta", num: 73, weight: "180.95", name: "Tantalum", ore: "Coltan" },
+  { sym: "W", num: 74, weight: "183.84", name: "Tungsten", ore: "Wolframite" },
 ];
 
 export const CLOCKS = [
-  { code: "NBO", tz: "Africa/Nairobi" },
-  { code: "LDN", tz: "Europe/London" },
-  { code: "SHA", tz: "Asia/Shanghai" },
+  { city: "London", tz: "Europe/London" },
+  { city: "Dubai", tz: "Asia/Dubai" },
+  { city: "Nairobi", tz: "Africa/Nairobi" },
+  { city: "Shanghai", tz: "Asia/Shanghai" },
 ];
+
+export const SOURCES = ["Central African Copperbelt", "Great Lakes region"];
+
+export const MARKETS = ["Europe", "The Gulf", "India", "China and East Asia", "North America"];
 
 export const PILLARS = [
   {
-    tag: "Known counterparties",
-    title: "Every party vetted before a trade.",
+    title: "Known counterparties",
     body: "Company registration, beneficial ownership, export licences and sanctions screening are checked before a seller lists or a buyer bids.",
   },
   {
-    tag: "Inspected cargo",
-    title: "Metal checked by an independent inspector.",
-    body: "Sampling, assay and weight are confirmed by an independent inspection company at loading, not taken on the seller's word.",
+    title: "Independently inspected cargo",
+    body: "An independent inspection company confirms sampling, assay and weight at loading, so nobody has to take the seller's word for it.",
   },
   {
-    tag: "Bank settlement",
-    title: "Payment through banks, not intermediaries.",
+    title: "Bank-to-bank settlement",
     body: "Trades settle through letters of credit or documentary collection between the parties' banks. Lynzi never holds client funds.",
   },
 ];
 
 export const CHAIN = [
   {
-    step: "01 · Extract",
+    step: "Extract",
     title: "At the source",
-    body: "Mine-site documentation and licences gathered before a single lot is offered.",
+    body: "Mine-site documentation and licences are gathered before a single lot is offered.",
     img: IMAGES.aerialMine,
     alt: "Aerial view of a mine site with haul roads and settling ponds",
     position: "50% 50%",
   },
   {
-    step: "02 · Refine",
+    step: "Refine",
     title: "Through the smelter",
     body: "Refined to Grade A cathode, then sampled and assayed by an independent inspector.",
     img: IMAGES.moltenCopper,
@@ -82,7 +93,7 @@ export const CHAIN = [
     position: "45% 60%",
   },
   {
-    step: "03 · Ship",
+    step: "Ship",
     title: "To the vessel",
     body: "Loaded against a bill of lading and settled bank to bank on shipping documents.",
     img: IMAGES.portNight,
@@ -94,60 +105,50 @@ export const CHAIN = [
 export type Spec = { label: string; value: string };
 
 export const COPPER = {
-  sym: "Cu",
-  num: 29,
+  element: ELEMENTS[0],
   name: "Copper cathode",
   desc: "Electrolytic copper cathode from SX-EW and refinery producers, in full plates, strapped and marked by lot.",
   specs: [
-    { label: "Grade", value: "Grade A · Cu ≥ 99.99%" },
+    { label: "Grade", value: "Grade A, Cu ≥ 99.99%" },
     { label: "Standard", value: "BS EN 1978 Cu-CATH-1 or equivalent" },
-    { label: "Packing", value: "Bundled, strapped, lot-marked" },
-    { label: "Documents", value: "Certificate of analysis · origin · weight" },
+    { label: "Packing", value: "Bundled, strapped and lot-marked" },
+    { label: "Documents", value: "Certificates of analysis, origin and weight" },
   ] as Spec[],
   img: IMAGES.cathodeBundles,
   alt: "Rows of strapped copper cathode bundles at a refinery yard, ready for transport",
-  caption: "Fig. 1 — Strapped Grade A cathode bundles awaiting dispatch",
+  caption: "Strapped Grade A cathode bundles awaiting dispatch.",
 };
 
 export const THREE_T = [
   {
-    sym: "Sn",
-    num: 50,
-    name: "Tin",
+    element: ELEMENTS[1],
     desc: "Cassiterite concentrate, the primary ore of tin, used in solder across electronics.",
     grade: "Sn % by assay",
     img: IMAGES.cassiterite,
     alt: "Cassiterite tin ore specimen with dark crystals",
-    caption: "Fig. 2 — Cassiterite",
   },
   {
-    sym: "Ta",
-    num: 73,
-    name: "Tantalum",
+    element: ELEMENTS[2],
     desc: "Coltan concentrate, the ore behind capacitors in nearly every electronic device.",
     grade: "Ta₂O₅ % by assay",
     img: IMAGES.coltan,
     alt: "Columbite-tantalite (coltan) mineral specimen",
-    caption: "Fig. 3 — Columbite-tantalite",
   },
   {
-    sym: "W",
-    num: 74,
-    name: "Tungsten",
+    element: ELEMENTS[3],
     desc: "Wolframite concentrate for processors serving tooling, aerospace and electronics.",
     grade: "WO₃ % by assay",
     img: IMAGES.wolframite,
     alt: "Wolframite tungsten ore specimen with metallic lustre",
-    caption: "Fig. 4 — Wolframite",
   },
 ];
 
 export const STEPS = [
   { title: "Due diligence", body: "KYC and KYB on both sides: registration, ownership, licences and sanctions screening." },
   { title: "Provenance", body: "Mine-site documentation and chain-of-custody records, gathered before a lot is offered." },
-  { title: "Contract", body: "Agreed price basis, Incoterms, assay and weight terms, and the inspection company, all in writing." },
+  { title: "Contract", body: "Price basis, Incoterms, assay and weight terms, and the inspection company, all agreed in writing." },
   { title: "Inspection", body: "Independent sampling, assay and weighing at loading, with certificates shared with both parties." },
-  { title: "Settlement", body: "Bank-to-bank via letter of credit or documentary collection against shipping documents." },
+  { title: "Settlement", body: "Bank to bank by letter of credit or documentary collection, against shipping documents." },
 ];
 
 export const FRAMEWORKS = [
@@ -158,9 +159,9 @@ export const FRAMEWORKS = [
 ];
 
 export const ROLES = [
-  { value: "buyer", short: "I'm buying", long: "Buyer — refiner, smelter, trader or manufacturer" },
-  { value: "seller", short: "I'm selling", long: "Seller — producer, mine or exporter" },
-  { value: "other", short: "Other", long: "Other — logistics, finance, inspection" },
+  { value: "buyer", short: "I'm buying", long: "Buyer (refiner, smelter, trader or manufacturer)" },
+  { value: "seller", short: "I'm selling", long: "Seller (producer, mine or exporter)" },
+  { value: "other", short: "Other", long: "Other (logistics, finance or inspection)" },
 ] as const;
 
 export const INTERESTS = [

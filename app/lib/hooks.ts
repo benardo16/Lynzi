@@ -6,9 +6,9 @@ export const prefersReducedMotion = () =>
 
 /**
  * Sets `data-in` on every element matching `selector` once it scrolls
- * into view (an attribute, not a class, so React re-renders never wipe it). Drives all the fade, rule and photo-wipe reveals on the page.
+ * into view (an attribute, not a class, so React re-renders never wipe it). Drives the photo-wipe reveals on the page.
  */
-export function useRevealOnScroll(selector = ".rv, .hair, .city, .wipe") {
+export function useRevealOnScroll(selector = ".wipe") {
   useEffect(() => {
     const els = document.querySelectorAll<HTMLElement>(selector);
     if (!("IntersectionObserver" in window)) {

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { useFetcher } from "react-router";
 
 import { INTERESTS, ROLES } from "~/lib/content";
@@ -25,14 +26,20 @@ export function AccessForm({ variant, note, thanks }: Props) {
 
   if (result?.ok) {
     return (
-      <div className="thanks" role="status">
-        <h3>Request received.</h3>
+      <motion.div
+        className="thanks"
+        role="status"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <h3>Request received</h3>
         <p>{thanks}</p>
-      </div>
+      </motion.div>
     );
   }
 
-  const message = result && !result.ok ? result.error : busy ? "Sending…" : note;
+  const message = result && !result.ok ? result.error : note;
 
   const honeypot = (
     <input
@@ -46,7 +53,7 @@ export function AccessForm({ variant, note, thanks }: Props) {
   );
 
   return (
-    <fetcher.Form method="post" className={variant === "compact" ? "access" : undefined} noValidate>
+    <fetcher.Form method="post" className={variant === "compact" ? "access" : "access-full"} noValidate>
       <input type="hidden" name="source" value={variant === "compact" ? "hero" : "access"} />
       {honeypot}
 
@@ -62,7 +69,6 @@ export function AccessForm({ variant, note, thanks }: Props) {
             aria-invalid={emailError || undefined}
             required
           />
-          <span className="sep" aria-hidden="true" />
           <select name="role" aria-label="I am a" defaultValue="buyer">
             {ROLES.map((r) => (
               <option key={r.value} value={r.value}>
@@ -74,7 +80,7 @@ export function AccessForm({ variant, note, thanks }: Props) {
       ) : (
         <div className="fields">
           <div className={`fld${emailError ? " bad" : ""}`}>
-            <label className="mono" htmlFor="f-email">Work email</label>
+            <label htmlFor="f-email">Work email</label>
             <input
               ref={emailRef}
               id="f-email"
@@ -86,11 +92,11 @@ export function AccessForm({ variant, note, thanks }: Props) {
             />
           </div>
           <div className="fld">
-            <label className="mono" htmlFor="f-co">Company</label>
+            <label htmlFor="f-co">Company</label>
             <input id="f-co" type="text" name="company" autoComplete="organization" />
           </div>
           <div className="fld">
-            <label className="mono" htmlFor="f-role">I am a</label>
+            <label htmlFor="f-role">I am a</label>
             <select id="f-role" name="role" defaultValue="buyer">
               {ROLES.map((r) => (
                 <option key={r.value} value={r.value}>
@@ -99,8 +105,8 @@ export function AccessForm({ variant, note, thanks }: Props) {
               ))}
             </select>
           </div>
-          <fieldset className="fld" style={{ borderBottom: 0 }}>
-            <legend className="mono legend">Interested in</legend>
+          <fieldset className="fld fld-chips">
+            <legend className="legend">Interested in</legend>
             <div className="chips">
               {INTERESTS.map((i) => (
                 <label key={i.value}>
@@ -113,12 +119,22 @@ export function AccessForm({ variant, note, thanks }: Props) {
         </div>
       )}
 
-      <button type="submit" className="submit" disabled={busy}>
-        Request access <span className="arr" aria-hidden="true">→</span>
+      <button type="submit" className="btn btn-solid submit" disabled={busy}>
+        {busy ? "Sending request" : "Request access"}
       </button>
-      <p className={`form-msg${result && !result.ok ? " err" : ""}`} aria-live="polite">
-        {message}
-      </p>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.p
+          key={message}
+          className={`form-msg${result && !result.ok ? " err" : ""}`}
+          aria-live="polite"
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.25 }}
+        >
+          {message}
+        </motion.p>
+      </AnimatePresence>
     </fetcher.Form>
   );
 }

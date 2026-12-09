@@ -1,6 +1,6 @@
 # Lynzi
 
-Landing page for [lynzi.io](https://lynzi.io), a Nairobi-based physical metals desk for copper cathode and 3T minerals (tin, tantalum, tungsten).
+Landing page for [lynzi.io](https://lynzi.io), a physical metals desk for copper cathode and 3T minerals (tin, tantalum, tungsten), headquartered in Nairobi and selling worldwide.
 
 Built with [React Router 8](https://reactrouter.com/) in framework mode, with server-side rendering.
 
@@ -25,7 +25,7 @@ app/
     nav.tsx                Header (solid on scroll, hides on scroll down)
     hero.tsx               Hero, compact access form, market clocks
     sections.tsx           Why Lynzi, Pit to port, Commodities, Process,
-                           Compliance, Nairobi, Access, Footer
+                           Compliance, Markets, Access, Footer
     access-form.tsx        "Request access" form (both variants)
   lib/
     content.ts             All copy, specs and image URLs — edit text here
@@ -40,32 +40,44 @@ Most copy changes only touch `app/lib/content.ts`.
 
 Both "Request access" forms post to the home route's `action`, which validates the submission on the server and forwards it as JSON to `WAITLIST_WEBHOOK_URL`. The forms also work with JavaScript disabled.
 
-```bash
-cp .env.example .env
-# then set WAITLIST_WEBHOOK_URL, e.g. a Formspree endpoint, a Zapier/Make webhook
-# or a Google Apps Script web app that appends rows to a sheet
-```
+Requests are delivered by [Formspree](https://formspree.io), which emails each one to the address on the Formspree account:
 
-If `WAITLIST_WEBHOOK_URL` is not set, submissions are logged to the server console instead. A hidden honeypot field filters out simple spam bots.
+1. Create a free Formspree account and a new form. Copy its endpoint (`https://formspree.io/f/...`).
+2. Put it in `.env` for local use, and set the same variable on your host for production:
+
+   ```bash
+   cp .env.example .env
+   # WAITLIST_WEBHOOK_URL=https://formspree.io/f/...
+   ```
+
+3. Send one test request. Formspree may ask you to confirm the form by email before it delivers anything.
+
+Each email has the subject "Lynzi access request: Buyer, Acme Metals", and its reply-to is the person who made the request, so replying goes straight to them.
+
+If `WAITLIST_WEBHOOK_URL` is not set, submissions are logged to the server console instead. A hidden honeypot field filters out simple spam bots. Any other service that accepts a JSON POST (Zapier, Make, a Google Apps Script) also works.
 
 Payload:
 
 ```json
 {
+  "_subject": "Lynzi access request: Buyer, Acme Metals",
+  "_replyto": "buyer@example.com",
   "email": "buyer@example.com",
   "company": "Acme Metals",
-  "role": "buyer",
-  "interest": ["copper", "tin"],
-  "source": "hero",
-  "submittedAt": "2026-12-08T16:00:00.000Z"
+  "role": "Buyer (refiner, smelter, trader or manufacturer)",
+  "interested_in": "Copper cathode, Tin",
+  "form": "Request access section",
+  "submitted_at": "2026-12-08T16:00:00.000Z"
 }
 ```
+
+The site shows no public email address until `CONTACT_EMAIL` in `app/lib/content.ts` is set; until then it points people to the form.
 
 ## Building for production
 
 ```bash
 npm run build
-npm start
+npm start   # reads .env if present
 ```
 
 Deploy the output of `npm run build` (`build/client` and `build/server`) to any Node host, or use the included `Dockerfile`:

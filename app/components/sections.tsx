@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
 
 import {
   CHAIN,
@@ -6,126 +7,136 @@ import {
   COPPER,
   FRAMEWORKS,
   IMAGES,
+  MARKETS,
   PILLARS,
+  SOURCES,
   STEPS,
   THREE_T,
+  type Spec,
 } from "~/lib/content";
-import { prefersReducedMotion, useScrollFrame } from "~/lib/hooks";
+import { prefersReducedMotion } from "~/lib/hooks";
 import { AccessForm } from "./access-form";
-import { Wordmark } from "./nav";
+import { ElementTile } from "./element-tile";
+import { Logo } from "./logo";
+import { Malachite } from "./malachite";
 
-const d = (i: number) => (i > 0 ? ` d${Math.min(i, 3)}` : "");
-
-function Label({ n, children, reveal = true }: { n: string; children: React.ReactNode; reveal?: boolean }) {
-  return (
-    <div className={`label mono${reveal ? " rv" : ""}`}>
-      <b>{n}</b> {children}
-    </div>
-  );
-}
-
-/* ───────── 01 Why Lynzi ───────── */
+/* ───────── Why Lynzi ───────── */
 export function Statement() {
   return (
-    <section className="light sec statement">
+    <section className="sec on-light statement" aria-labelledby="why-title">
       <div className="frame">
-        <Label n="01">Why Lynzi</Label>
-        <div className="hair" style={{ marginTop: 20 }} />
         <div className="st-grid">
-          <div className="st-text">
-            <h2 className="rv">
-              Too much of the regional metals trade runs on broker chains, unverifiable paperwork and money
-              that moves before the metal does. <em>Lynzi is built to replace that</em> with one accountable
-              desk.
+          <div>
+            <h2 id="why-title" className="h-section">
+              One accountable desk instead of a broker chain.
             </h2>
+            <p className="st-lede">
+              Too much of the physical metals trade runs on broker chains,
+              paperwork nobody can check, and money that moves before the metal
+              does. Lynzi replaces that with three things every trade has to
+              pass.
+            </p>
           </div>
           <figure className="st-img wipe">
-            <img src={IMAGES.openPit} alt="Terraced open-pit mine with haul roads cut into the rock" loading="lazy" />
-            <figcaption className="mono">
-              <span>Open-pit operation</span>
-              <span>Benches · haul roads</span>
-            </figcaption>
+            <img
+              src={IMAGES.openPit}
+              alt="Terraced open-pit mine with haul roads cut into the rock"
+              loading="lazy"
+            />
           </figure>
         </div>
-        <div className="pillars">
-          {PILLARS.map((p, i) => (
-            <div className={`pillar rv${d(i)}`} key={p.tag}>
-              <div className="n">— {p.tag}</div>
+        <ul className="pillars">
+          {PILLARS.map((p) => (
+            <li className="pillar" key={p.title}>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
 }
 
-/* ───────── 02 Pit to port ───────── */
+/* ───────── Pit to port ───────── */
 export function PitToPort() {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState<number | null>(null);
+  const wrapRef = useRef<HTMLOListElement>(null);
+  const [open, setOpen] = useState(0);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), {
+      threshold: 0.35,
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // Gently cycle the open panel while in view, until the visitor takes over.
+  // Step through the panels while in view, until the visitor takes over.
   useEffect(() => {
     if (!visible || paused || prefersReducedMotion()) return;
-    setOpen((o) => o ?? 0);
-    const id = setInterval(() => setOpen((o) => ((o ?? 0) + 1) % CHAIN.length), 4200);
+    const id = setInterval(() => setOpen((o) => (o + 1) % CHAIN.length), 4500);
     return () => clearInterval(id);
   }, [visible, paused]);
 
   return (
-    <section className="chain dark">
+    <section className="sec on-dark chain" aria-labelledby="chain-title">
       <div className="frame chain-head">
-        <Label n="02">Pit to port</Label>
-        <h2 className="rv">
-          Provenance isn't paperwork. <em>It's the product.</em>
+        <h2 id="chain-title" className="h-section">
+          Provenance is part of the product.
         </h2>
+        <p>
+          Every lot carries its record from the mine site, through the smelter,
+          to the vessel.
+        </p>
       </div>
-      <div
+      <ol
         className="panels"
         ref={wrapRef}
-        onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
         {CHAIN.map((c, i) => (
-          <figure
+          <li
             key={c.step}
-            className={`panel rv${d(i)}${!paused && open === i ? " on" : ""}`}
+            className={`panel${open === i ? " on" : ""}`}
             tabIndex={0}
+            onMouseEnter={() => {
+              setPaused(true);
+              setOpen(i);
+            }}
             onFocus={() => {
               setPaused(true);
               setOpen(i);
             }}
             onBlur={() => setPaused(false)}
           >
-            <img src={c.img} alt={c.alt} loading="lazy" style={{ objectPosition: c.position }} />
-            <figcaption>
-              <span className="mono">{c.step}</span>
+            <img
+              src={c.img}
+              alt={c.alt}
+              loading="lazy"
+              style={{ objectPosition: c.position }}
+            />
+            <div className="panel-tx">
+              <span className="panel-step">
+                <b>{i + 1}</b> {c.step}
+              </span>
               <h3>{c.title}</h3>
               <p>{c.body}</p>
-            </figcaption>
-          </figure>
+            </div>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }
 
-/* ───────── 03 Commodities ───────── */
-function Specs({ rows, className = "" }: { rows: { label: string; value: string }[]; className?: string }) {
+/* ───────── Commodities ───────── */
+function Specs({ rows }: { rows: Spec[] }) {
   return (
-    <dl className={`specs ${className}`.trim()}>
+    <dl className="specs">
       {rows.map((r) => (
         <div key={r.label}>
           <dt>{r.label}</dt>
@@ -137,223 +148,278 @@ function Specs({ rows, className = "" }: { rows: { label: string; value: string 
 }
 
 export function Commodities() {
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  // Subtle parallax on the flagship photo.
-  useScrollFrame(() => {
-    const img = imgRef.current;
-    if (!img || prefersReducedMotion()) return;
-    const r = img.parentElement!.getBoundingClientRect();
-    const vh = window.innerHeight;
-    if (r.bottom > 0 && r.top < vh) {
-      const p = (vh - r.top) / (vh + r.height);
-      img.style.transform = `translate3d(0,${(p - 0.5) * -8}%,0)`;
-    }
+  const figRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: figRef,
+    offset: ["start end", "end start"],
   });
+  const y = useTransform(scrollYProgress, [0, 1], ["-5%", "5%"]);
 
   return (
-    <section className="commodities dark sec" id="commodities">
+    <section
+      className="sec on-light commodities"
+      id="commodities"
+      aria-labelledby="metals-title"
+    >
       <div className="frame">
-        <Label n="03">Commodities</Label>
         <div className="c-head">
-          <h2 className="rv">
-            Four metals.
-            <br />
-            One standard.
+          <h2 id="metals-title" className="h-section">
+            Four metals, one standard of proof.
           </h2>
-          <p className="rv d1">
-            We focus on the metals that come out of the Central African Copperbelt and the Great Lakes region,
-            where provenance matters most and is hardest to prove.
+          <p>
+            We focus on metals from the Central African Copperbelt and the Great
+            Lakes region, where provenance matters most and is hardest to prove.
           </p>
         </div>
-      </div>
 
-      <article className="flagship">
-        <figure className="fl-img wipe">
-          <img ref={imgRef} src={COPPER.img} alt={COPPER.alt} loading="lazy" />
-          <figcaption className="mono">{COPPER.caption}</figcaption>
-        </figure>
-        <div className="fl-tx">
-          <div className="sym rv">
-            {COPPER.sym}
-            <sub>{COPPER.num}</sub>
+        <article className="flagship">
+          <figure className="fl-img wipe" ref={figRef}>
+            <motion.img
+              style={{ y }}
+              src={COPPER.img}
+              alt={COPPER.alt}
+              loading="lazy"
+            />
+          </figure>
+          <div className="fl-tx">
+            <ElementTile
+              el={COPPER.element}
+              size="lg"
+              className="tile-copper"
+            />
+            <h3>{COPPER.name}</h3>
+            <p className="desc">{COPPER.desc}</p>
+            <Specs rows={COPPER.specs} />
+            <p className="caption">{COPPER.caption}</p>
           </div>
-          <div className="mono rv" style={{ color: "var(--copper)", marginTop: 18 }}>
-            Flagship commodity
-          </div>
-          <h3 className="rv">{COPPER.name}</h3>
-          <p className="desc rv">{COPPER.desc}</p>
-          <Specs rows={COPPER.specs} className="rv" />
-        </div>
-      </article>
+        </article>
 
-      <div className="frame three-head">
-        <div className="mono rv" style={{ color: "var(--stone)" }}>
-          The 3T minerals
-        </div>
-      </div>
-      <div className="three">
-        {THREE_T.map((m, i) => (
-          <article className={`spec rv${d(i)}`} key={m.sym}>
-            <figure className="sp-img">
-              <img src={m.img} alt={m.alt} loading="lazy" />
-              <figcaption className="mono">{m.caption}</figcaption>
-            </figure>
-            <div className="sp-tx">
-              <div className="sym sm">
-                {m.sym}
-                <sub>{m.num}</sub>
+        <h3 className="three-title">The 3T minerals</h3>
+        <ul className="three">
+          {THREE_T.map((m) => (
+            <li className="mineral" key={m.element.sym}>
+              <figure className="mn-img">
+                <img src={m.img} alt={m.alt} loading="lazy" />
+              </figure>
+              <div className="mn-tx">
+                <ElementTile el={m.element} />
+                <h4>
+                  {m.element.name}
+                  <span>{m.element.ore}</span>
+                </h4>
+                <p className="desc">{m.desc}</p>
+                <Specs
+                  rows={[
+                    { label: "Grade basis", value: m.grade },
+                    {
+                      label: "Provenance",
+                      value: "Mine-site chain of custody",
+                    },
+                  ]}
+                />
               </div>
-              <h3>{m.name}</h3>
-              <p className="desc">{m.desc}</p>
-              <Specs
-                rows={[
-                  { label: "Grade basis", value: m.grade },
-                  { label: "Provenance", value: "Mine-site chain of custody" },
-                ]}
-              />
-            </div>
-          </article>
-        ))}
+            </li>
+          ))}
+        </ul>
+        <p className="caption">
+          Specimen photos are illustrative and do not show Lynzi inventory.
+        </p>
       </div>
     </section>
   );
 }
 
-/* ───────── 04 Process ───────── */
+/* ───────── Process ───────── */
 export function Process() {
-  const stepsRef = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
-
-  useScrollFrame(() => {
-    const el = stepsRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    setProgress(Math.min(1, Math.max(0, (window.innerHeight * 0.78 - r.top) / (r.width * 0.55))));
+  const stepsRef = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: stepsRef,
+    offset: ["start 85%", "end 55%"],
   });
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 30,
+    mass: 0.4,
+  });
+  const [lit, setLit] = useState(-1);
+
+  useEffect(
+    () =>
+      progress.on("change", (v) => {
+        setLit(Math.floor(v * STEPS.length + 0.15) - 1);
+      }),
+    [progress],
+  );
 
   return (
-    <section className="light sec process" id="process" style={{ paddingTop: "clamp(40px,6vw,80px)" }}>
+    <section
+      className="sec on-dark process"
+      id="process"
+      aria-labelledby="process-title"
+    >
       <div className="frame">
-        <Label n="04">How a trade moves</Label>
-        <h2 className="rv">From mine site to bill of lading, on record.</h2>
-        <div className="steps" ref={stepsRef}>
-          <div className="track">
-            <i style={{ transform: `scaleX(${progress})` }} />
-          </div>
+        <h2 id="process-title" className="h-section">
+          How a trade moves, from mine site to bill of lading.
+        </h2>
+        <ol className="steps" ref={stepsRef}>
+          <motion.span
+            className="track"
+            style={{ scaleX: progress }}
+            aria-hidden="true"
+          />
           {STEPS.map((s, i) => (
-            <div
-              key={s.title}
-              className={`step rv${progress >= i / (STEPS.length - 1) - 0.02 ? " lit" : ""}`}
-              style={{ transitionDelay: `${i * 0.1}s` }}
-            >
-              <div className="k mono">{String(i + 1).padStart(2, "0")}</div>
+            <li key={s.title} className={`step${i <= lit ? " lit" : ""}`}>
+              <span className="step-n">{i + 1}</span>
               <h3>{s.title}</h3>
               <p>{s.body}</p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
 }
 
-/* ───────── 05 Compliance ───────── */
+/* ───────── Compliance ───────── */
 export function Compliance() {
   return (
-    <section className="compliance dark sec" id="compliance">
-      <div className="bg" aria-hidden="true">
-        <img src={IMAGES.aerialMineBg} alt="" loading="lazy" />
-      </div>
-      <div className="frame">
-        <Label n="05">Compliance</Label>
-        <div className="comp-grid">
-          <div>
-            <h2 className="rv">
-              3T minerals are regulated. <em>We built around that.</em>
-            </h2>
-            <p className="intro rv d1">
-              Tin, tantalum and tungsten from the Great Lakes region carry real reporting obligations for whoever
-              buys them. Lynzi's onboarding and documentation are designed to support those obligations, not work
-              around them.
-            </p>
-          </div>
-          <div className="frameworks">
-            {FRAMEWORKS.map((f, i) => (
-              <div className={`fw rv${d(i)}`} key={f.code}>
-                <span className="mono">{f.code}</span>
-                <div>
-                  <h4>{f.title}</h4>
-                  <p>{f.body}</p>
-                </div>
-              </div>
-            ))}
-            <p className="disclaim rv">
-              Lynzi supports counterparties' due diligence. It is not a certification body, and each party remains
-              responsible for its own regulatory obligations.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────── 06 Nairobi ───────── */
-export function Nairobi() {
-  return (
-    <section className="city" id="nairobi">
-      <figure className="ph">
-        <img src={IMAGES.nairobiDay} alt="Nairobi central business district skyline by day" loading="lazy" />
-        <figcaption className="mono">Nairobi CBD · 1°17′S 36°49′E</figcaption>
-      </figure>
-      <div className="tx">
-        <Label n="06" reveal={false}>Headquarters</Label>
-        <h2>Close to supply. Connected to the market.</h2>
-        <p>
-          Nairobi is East Africa's financial hub, a short flight from the Copperbelt and the Great Lakes producers,
-          and on the same working day as buyers in Europe, the Gulf and Asia.
-        </p>
-        <div className="coords">
-          <div>
-            <span className="mono">Office</span>
-            <span>Nairobi, Kenya</span>
-          </div>
-          <div>
-            <span className="mono">Contact</span>
-            <span>
-              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────── 07 Access ───────── */
-export function Access() {
-  return (
-    <section className="cta dark" id="access">
-      <div className="bg" aria-hidden="true">
-        <img src={IMAGES.moltenCopper} alt="" loading="lazy" />
-      </div>
-      <div className="frame cta-grid">
+    <section
+      className="sec on-light compliance"
+      id="compliance"
+      aria-labelledby="comp-title"
+    >
+      <div className="frame comp-grid">
         <div>
-          <Label n="07">Access</Label>
-          <h2 className="rv">
-            Trade with people <em>you can verify.</em>
+          <h2 id="comp-title" className="h-section">
+            3T minerals are regulated. We built around that.
           </h2>
-          <p className="sub rv d1">
-            We're onboarding a first group of buyers and producers. Tell us who you are and what you trade. Every
-            request is reviewed by the desk.
+          <p className="intro">
+            Tin, tantalum and tungsten from the Great Lakes region carry real
+            reporting obligations for whoever buys them. Our onboarding and
+            documentation are designed to support those obligations, not to work
+            around them.
           </p>
         </div>
-        <div className="rv d1">
+        <div>
+          <dl className="frameworks">
+            {FRAMEWORKS.map((f) => (
+              <div className="fw" key={f.code}>
+                <dt>{f.code}</dt>
+                <dd>
+                  <strong>{f.title}</strong>
+                  {f.body}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="disclaim">
+            Lynzi supports counterparties' due diligence. It is not a
+            certification body, and each party remains responsible for its own
+            regulatory obligations.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────── Markets ───────── */
+export function Markets() {
+  return (
+    <section className="sec markets on-dark" id="markets" aria-labelledby="markets-title">
+      <div className="frame">
+        <div className="mk-head">
+          <h2 id="markets-title" className="h-section">
+            Sourced in Africa. Sold worldwide.
+          </h2>
+          <p>
+            We buy from vetted producers in Central and East Africa and sell to refiners, smelters, traders and
+            manufacturers wherever they operate. Every lot ships against a bill of lading to the port named in the
+            contract.
+          </p>
+        </div>
+
+        <div className="route">
+          <div className="route-end">
+            <h3>Sourced from</h3>
+            <ul>
+              {SOURCES.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </div>
+          <svg className="route-line" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true">
+            <motion.path
+              d="M2 10 H190"
+              initial={{ pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true, amount: 0.8 }}
+              transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <motion.path
+              d="M184 4 L194 10 L184 16"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, amount: 0.8 }}
+              transition={{ delay: 1.3, duration: 0.4 }}
+            />
+          </svg>
+          <div className="route-end">
+            <h3>Sold to buyers in</h3>
+            <ul>
+              {MARKETS.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <dl className="coords">
+          <div>
+            <dt>Headquarters</dt>
+            <dd>Nairobi, Kenya</dd>
+          </div>
+          <div>
+            <dt>Contact the desk</dt>
+            <dd>
+              {CONTACT_EMAIL ? (
+                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+              ) : (
+                <a href="#access">Use the request form</a>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+/* ───────── Access ───────── */
+export function Access() {
+  return (
+    <section
+      className="sec on-dark cta"
+      id="access"
+      aria-labelledby="access-title"
+    >
+      <Malachite className="cta-stone" animate={false} />
+      <div className="frame cta-grid">
+        <div>
+          <h2 id="access-title" className="h-display">
+            Trade with people you can verify.
+          </h2>
+          <p className="sub">
+            We're onboarding our first group of buyers and producers. Tell us
+            who you are and what you trade, and someone from the desk will
+            review your request.
+          </p>
+        </div>
+        <div className="cta-card">
           <AccessForm
             variant="full"
-            note="No fees to register interest."
-            thanks="A member of the Lynzi desk will review it and contact you to begin onboarding."
+            note="Registering interest is free."
+            thanks="Someone from the desk will review it and contact you to begin onboarding."
           />
         </div>
       </div>
@@ -364,36 +430,57 @@ export function Access() {
 /* ───────── Footer ───────── */
 export function Footer() {
   return (
-    <footer>
+    <footer className="on-dark">
       <div className="frame">
         <div className="foot">
           <div>
-            <div className="wordmark"><Wordmark /></div>
-            <div>Physical metals desk · Nairobi, Kenya</div>
+            <div className="wordmark">
+              <Logo />
+            </div>
+            <p>Physical metals desk. Sourced in Africa, sold worldwide.</p>
           </div>
-          <div className="foot-links mono">
+          <nav className="foot-links" aria-label="Footer">
             <a href="#commodities">Commodities</a>
             <a href="#compliance">Compliance</a>
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          </div>
+            {CONTACT_EMAIL ? (
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            ) : (
+              <a href="#access">Request access</a>
+            )}
+          </nav>
         </div>
-        <div className="credits">
-          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> Lynzi · lynzi.io. Photography: Nairobi at
-          night by Mustafa Omar; Nairobi CBD by Kenny Murgor; open-pit mine by Lj. Filipović; aerial mine site by Ivan
-          Bandura; port at night by Rana Kaname, all via{" "}
-          <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer">Unsplash</a>. Copper cathode bundles
-          by ChrisFountain,{" "}
-          <a href="https://commons.wikimedia.org/wiki/File:Bundles_of_cathode_copper.png" target="_blank" rel="noopener noreferrer">
+        <p className="credits">
+          © <span suppressHydrationWarning>{new Date().getFullYear()}</span>{" "}
+          Lynzi. Photography: open-pit mine by Lj.
+          Filipović; aerial mine site by Ivan Bandura; port at night by Rana
+          Kaname, all via{" "}
+          <a
+            href="https://unsplash.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Unsplash
+          </a>
+          . Copper cathode bundles by ChrisFountain,{" "}
+          <a
+            href="https://commons.wikimedia.org/wiki/File:Bundles_of_cathode_copper.png"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Wikimedia Commons
           </a>
           ,{" "}
-          <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">
+          <a
+            href="https://creativecommons.org/licenses/by-sa/3.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             CC BY-SA 3.0
           </a>
-          , cropped and colour-adjusted. Molten copper: photograph by Daniel M. Flanagan, U.S. Geological Survey, used
-          with permission from Freeport-McMoRan Inc. Mineral specimens: U.S. Geological Survey, public domain. Specimen
-          photos are illustrative and do not depict Lynzi inventory.
-        </div>
+          , cropped. Molten copper: photograph by Daniel M. Flanagan, U.S.
+          Geological Survey, used with permission from Freeport-McMoRan Inc.
+          Mineral specimens: U.S. Geological Survey, public domain.
+        </p>
       </div>
     </footer>
   );
