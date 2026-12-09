@@ -95,17 +95,22 @@ export function AccessForm({ variant, note, thanks }: Props) {
             <label htmlFor="f-co">Company</label>
             <input id="f-co" type="text" name="company" autoComplete="organization" />
           </div>
-          <div className="fld">
-            <label htmlFor="f-role">I am a</label>
-            <select id="f-role" name="role" defaultValue="buyer">
+          <fieldset className="fld">
+            <legend className="legend">I am</legend>
+            <div className="roles">
               {ROLES.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.long}
-                </option>
+                <label key={r.value} className="role-opt">
+                  <input type="radio" name="role" value={r.value} defaultChecked={r.value === "buyer"} />
+                  <span className="role-dot" aria-hidden="true" />
+                  <span className="role-tx">
+                    <strong>{r.short}</strong>
+                    <span>{r.desc}</span>
+                  </span>
+                </label>
               ))}
-            </select>
-          </div>
-          <fieldset className="fld fld-chips">
+            </div>
+          </fieldset>
+          <fieldset className="fld">
             <legend className="legend">Interested in</legend>
             <div className="chips">
               {INTERESTS.map((i) => (

@@ -190,7 +190,8 @@ section {
 .btn-ghost {
   border-color: rgba(242, 245, 242, 0.6);
   color: var(--on-dark);
-  padding: 11px 20px;
+  padding: 13px 20px;
+  min-height: 44px;
 }
 .btn-ghost:hover {
   background: var(--on-dark);
@@ -216,7 +217,7 @@ section {
 .nav.hide {
   transform: translateY(-100%);
 }
-.nav .frame {
+.nav > .frame {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -230,6 +231,7 @@ section {
   font-size: calc(var(--ds) * 30px);
   line-height: 1;
   text-decoration: none;
+  padding: 7px 0;
 }
 .wordmark .leaf {
   width: 1.05em;
@@ -259,6 +261,60 @@ section {
 .nav-links a:hover {
   color: var(--on-dark);
   background-size: 100% 1.5px;
+}
+.menu-toggle {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 4px 0 12px;
+  border: 0;
+  background: none;
+  color: var(--on-dark);
+  font: var(--ui-weight) 15px var(--f-ui);
+  cursor: pointer;
+}
+.menu-icon {
+  display: grid;
+  gap: 5px;
+  width: 20px;
+}
+.menu-icon i {
+  display: block;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform 0.3s var(--ease);
+}
+.menu-toggle[aria-expanded="true"] .menu-icon i:first-child {
+  transform: translateY(3.5px) rotate(45deg);
+}
+.menu-toggle[aria-expanded="true"] .menu-icon i:last-child {
+  transform: translateY(-3.5px) rotate(-45deg);
+}
+.mobile-menu {
+  border-top: 1px solid var(--line-dark);
+  background: var(--m-950);
+  padding: 8px 0 24px;
+  max-height: calc(100svh - 68px);
+  overflow-y: auto;
+}
+.mobile-menu ul {
+  display: grid;
+}
+.mobile-menu li a:not(.btn) {
+  display: block;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-dark);
+  font-family: var(--f-display);
+  font-size: 26px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.mobile-menu .btn {
+  width: 100%;
+  margin-top: 20px;
+  min-height: 52px;
 }
 
 /* ───────── Hero ───────── */
@@ -405,7 +461,7 @@ section {
   opacity: 0.85;
 }
 .tile-weight {
-  font-size: 12px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   opacity: 0.85;
   margin-top: 2px;
@@ -522,8 +578,8 @@ section {
   border: 0;
   min-width: 0;
 }
-.fld label,
-.fld .legend {
+.fld > label,
+.fld > .legend {
   display: block;
   font-family: var(--f-ui);
   font-weight: var(--ui-weight);
@@ -531,8 +587,8 @@ section {
   margin-bottom: 8px;
   padding: 0;
 }
-.fld input,
-.fld select {
+.fld > input,
+.fld > select {
   width: 100%;
   background: var(--white);
   border: 1.5px solid var(--field-line);
@@ -545,15 +601,15 @@ section {
     border-color 0.2s,
     box-shadow 0.2s;
 }
-.fld input:focus,
-.fld select:focus {
+.fld > input:focus,
+.fld > select:focus {
   border-color: var(--m-700);
   box-shadow: 0 0 0 3px rgba(20, 97, 74, 0.22);
 }
-.fld.bad input {
+.fld.bad > input {
   border-color: var(--error-light);
 }
-.fld select {
+.fld > select {
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
@@ -561,6 +617,69 @@ section {
   background: var(--white)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' fill='none' stroke='%230d1f18' stroke-width='1.6'%3E%3Cpath d='M1 1l4.5 4.5L10 1'/%3E%3C/svg%3E")
     right 16px center no-repeat;
+}
+.roles {
+  display: grid;
+  gap: 8px;
+}
+.role-opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 14px;
+  background: var(--white);
+  border: 1.5px solid var(--field-line);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.role-opt input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.role-dot {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--field-line);
+  background: var(--white);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.role-tx {
+  display: grid;
+  line-height: 1.3;
+  font-family: var(--f-ui);
+}
+.role-tx strong {
+  font-weight: var(--ui-weight);
+  font-size: 16px;
+}
+.role-tx span {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.role-opt:hover {
+  border-color: var(--ink);
+}
+.role-opt:has(input:checked) {
+  border-color: var(--m-700);
+  background: #eaf4ef;
+}
+.role-opt input:checked + .role-dot {
+  border-color: var(--m-700);
+  box-shadow: inset 0 0 0 5px var(--m-700);
+}
+.role-opt:has(input:focus-visible) {
+  outline: 2px solid var(--m-700);
+  outline-offset: 2px;
 }
 .chips {
   display: flex;
@@ -581,7 +700,8 @@ section {
   display: inline-block;
   border: 1.5px solid var(--field-line);
   border-radius: 999px;
-  padding: 8px 16px;
+  padding: 11px 18px;
+  min-height: 44px;
   font: 500 15px var(--f-ui);
   transition:
     background-color 0.2s,
@@ -1085,6 +1205,8 @@ section {
   font-size: 18px;
 }
 .coords a {
+  display: inline-block;
+  padding: 8px 0;
   text-underline-offset: 4px;
   text-decoration-thickness: 1.5px;
 }
@@ -1153,6 +1275,8 @@ footer.on-dark {
   flex-wrap: wrap;
 }
 .foot-links a {
+  display: inline-block;
+  padding: 10px 0;
   text-decoration: none;
   color: var(--on-dark-2);
 }
@@ -1234,6 +1358,12 @@ footer.on-dark {
   .nav-links {
     display: none;
   }
+  .menu-toggle {
+    display: inline-flex;
+  }
+  .nav > .frame {
+    height: 68px;
+  }
   .pillars,
   .three {
     grid-template-columns: 1fr;
@@ -1268,11 +1398,15 @@ footer.on-dark {
     font-size: 36px;
   }
   .clocks {
-    flex-wrap: wrap;
-    gap: 8px 20px;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 8px 28px;
   }
 }
 @media (max-width: 560px) {
+  .nav-cta {
+    display: none;
+  }
   .access {
     grid-template-columns: 1fr;
   }
@@ -1353,4 +1487,11 @@ footer.on-dark {
   font:
     12px/1.6 ui-monospace,
     monospace;
+}
+
+/* Small phones: scale the hero headline with the screen so each line holds. */
+@media (max-width: 420px) {
+  .hero h1 {
+    font-size: 11.4vw;
+  }
 }

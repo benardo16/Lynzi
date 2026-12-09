@@ -10,11 +10,9 @@ const usgs = (path: string) =>
 export const IMAGES = {
   openPit: unsplash("photo-1690897606066-0aa88b849203", 1400),
   aerialMine: unsplash("photo-1570979872224-a1ea9f1248b0"),
-  aerialMineBg: unsplash("photo-1570979872224-a1ea9f1248b0", 2000, 60),
   moltenCopper: usgs("media/images/MCS2026CarouselCover.jpg.JPG?itok=F68oMxkJ"),
   portNight: unsplash("photo-1772541224848-fe94ba571376"),
-  cathodeBundles:
-    "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Bundles_of_cathode_copper.png/1920px-Bundles_of_cathode_copper.png",
+  cathodeBundles: "/images/cathode-1600.jpg",
   cassiterite: usgs("thumbnails/image/Cassiterite09.jpg?itok=oRw0H93r"),
   coltan: usgs("media/images/columbium_tantalum_columbite_tantalite_1_1.jpg?itok=3rBh6Sp7"),
   wolframite: usgs("media/images/tungsten_wolframite_0.jpg?itok=ULFfS7u1"),
@@ -24,6 +22,17 @@ export const IMAGES = {
  * Public contact address shown on the page. Leave null until the mailbox
  * exists: the page then points people to the request form instead.
  */
+/** Responsive candidates so phones download small files. Keyed by the src above. */
+const unsplashSet = (id: string) =>
+  [640, 1024, 1600].map((w) => `${unsplash(id, w)} ${w}w`).join(", ");
+
+export const SRCSET: Record<string, string> = {
+  [IMAGES.openPit]: unsplashSet("photo-1690897606066-0aa88b849203"),
+  [IMAGES.aerialMine]: unsplashSet("photo-1570979872224-a1ea9f1248b0"),
+  [IMAGES.portNight]: unsplashSet("photo-1772541224848-fe94ba571376"),
+  [IMAGES.cathodeBundles]: "/images/cathode-800.jpg 800w, /images/cathode-1600.jpg 1600w",
+};
+
 export const CONTACT_EMAIL: string | null = null;
 
 export const NAV_LINKS = [
@@ -159,9 +168,9 @@ export const FRAMEWORKS = [
 ];
 
 export const ROLES = [
-  { value: "buyer", short: "I'm buying", long: "Buyer (refiner, smelter, trader or manufacturer)" },
-  { value: "seller", short: "I'm selling", long: "Seller (producer, mine or exporter)" },
-  { value: "other", short: "Other", long: "Other (logistics, finance or inspection)" },
+  { value: "buyer", short: "I'm buying", long: "Buyer (refiner, smelter, trader or manufacturer)", desc: "Refiner, smelter, trader or manufacturer" },
+  { value: "seller", short: "I'm selling", long: "Seller (producer, mine or exporter)", desc: "Producer, mine or exporter" },
+  { value: "other", short: "Other", long: "Other (logistics, finance or inspection)", desc: "Logistics, finance or inspection" },
 ] as const;
 
 export const INTERESTS = [

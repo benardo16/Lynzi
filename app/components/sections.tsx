@@ -10,6 +10,7 @@ import {
   MARKETS,
   PILLARS,
   SOURCES,
+  SRCSET,
   STEPS,
   THREE_T,
   type Spec,
@@ -40,6 +41,8 @@ export function Statement() {
           <figure className="st-img wipe">
             <img
               src={IMAGES.openPit}
+              srcSet={SRCSET[IMAGES.openPit]}
+              sizes="(max-width: 1040px) 100vw, 45vw"
               alt="Terraced open-pit mine with haul roads cut into the rock"
               loading="lazy"
             />
@@ -115,6 +118,8 @@ export function PitToPort() {
           >
             <img
               src={c.img}
+              srcSet={SRCSET[c.img]}
+              sizes="(max-width: 760px) 100vw, 60vw"
               alt={c.alt}
               loading="lazy"
               style={{ objectPosition: c.position }}
@@ -177,6 +182,8 @@ export function Commodities() {
             <motion.img
               style={{ y }}
               src={COPPER.img}
+              srcSet={SRCSET[COPPER.img]}
+              sizes="(max-width: 1040px) 100vw, 58vw"
               alt={COPPER.alt}
               loading="lazy"
             />
@@ -477,7 +484,7 @@ export function Footer() {
           >
             CC BY-SA 3.0
           </a>
-          , cropped. Molten copper: photograph by Daniel M. Flanagan, U.S.
+          ; resized and compressed, and shared under the same licence. Molten copper: photograph by Daniel M. Flanagan, U.S.
           Geological Survey, used with permission from Freeport-McMoRan Inc.
           Mineral specimens: U.S. Geological Survey, public domain.
         </p>
